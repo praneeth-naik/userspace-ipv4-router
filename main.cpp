@@ -20,8 +20,25 @@ int main() {
         return 1;
     }
 
-    std::cout << "Raw socket created successfully!\n";
+    std::cout << "Waiting for packets...\n";
 
+    // Buffer to copy received frame
+    unsigned char buffer[65536];
+
+    while (true) {
+        // recv() -> Copy received frame to buffer
+        ssize_t bytes = recv(sock, buffer, sizeof(buffer), 0);
+
+        if (bytes < 0) {
+            std::cerr << "Receive failed\n";
+            break;
+        }
+
+        std::cout << "Received frame of " << bytes << " bytes\n";
+    }
+
+
+    // Disconnect
     close(sock);
 
     return 0;

@@ -1,11 +1,30 @@
 #include <iostream>
 #include <cstring>
+#include <iomanip>
 
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <net/if.h>
 #include <linux/if_packet.h>
 #include <linux/if_ether.h>
 #include <unistd.h>
+
+void printMAC(const unsigned char* mac)
+{
+    for (int i = 0; i < 6; i++)
+    {
+        std::cout 
+            << std::hex
+            << std::setw(2)
+            << std::setfill('0')
+            << static_cast<int>(mac[i]);
+
+        if (i != 5)
+            std::cout << ":";
+    }
+
+    std::cout << std::dec;
+}
 
 int main() {
     // Create RAW Socket
@@ -33,8 +52,27 @@ int main() {
             std::cerr << "Receive failed\n";
             break;
         }
-
         std::cout << "Received frame of " << bytes << " bytes\n";
+
+        // Reinterpret cast -> Interpret the first 14 bytes as ethernet header 
+        // (zero-copy parsing -> No new memory created, treats bytes already sitting at buffer as ethhdr)
+        // eth -> Pointer to ethernet header
+        ethhdr* eth = reinterpret_cast<ethhdr*>(buffer);
+        
+        std::cout << "Destination MAC : ";
+        printMAC(eth->h_dest);
+        std::cout << "\n";
+
+        std::cout << "Source MAC : ";
+        printMAC(eth->h_source);
+        std::cout << "\n";
+
+        std::cout 
+            << "EtherType : 0x"
+            << std::hex
+            << ntohs(eth->h_proto)  // ntohs() -> Convert network type orders (big-endian) to host type orders (little-endian)
+            << std::dec
+            << "\n\n";
     }
 
 

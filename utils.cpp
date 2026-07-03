@@ -1,6 +1,8 @@
 #include <iostream>
 #include <iomanip>
 
+#include "utils.h"
+
 void printMAC(const unsigned char* mac) {
     for (int i = 0; i < 6; i++)
     {

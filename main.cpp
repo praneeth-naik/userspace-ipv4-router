@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include "utils.h"
+#include "ethernet.h"
 
 int main() {
     // Create RAW Socket
@@ -64,25 +65,7 @@ int main() {
         }
         std::cout << "Received frame of " << bytes << " bytes\n";
 
-        // Reinterpret cast -> Interpret the first 14 bytes as ethernet header 
-        // (zero-copy parsing -> No new memory created, treats bytes already sitting at buffer as ethhdr)
-        // eth -> Pointer to ethernet header
-        ethhdr* eth = reinterpret_cast<ethhdr*>(buffer);
-        
-        std::cout << "Destination MAC : ";
-        printMAC(eth->h_dest);
-        std::cout << "\n";
-
-        std::cout << "Source MAC : ";
-        printMAC(eth->h_source);
-        std::cout << "\n";
-
-        std::cout 
-            << "EtherType : 0x"
-            << std::hex
-            << ntohs(eth->h_proto)  // ntohs() -> Convert network type orders (big-endian) to host type orders (little-endian)
-            << std::dec
-            << "\n\n";
+        parseEthernetFrame(buffer, bytes);
     }
 
 

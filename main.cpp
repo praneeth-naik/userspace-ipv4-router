@@ -39,6 +39,32 @@ int main() {
         return 1;
     }
 
+    // if_nametoindex() -> Converts the interface name to interface index
+    unsigned int index = if_nametoindex("wlp8s0");
+    if (index == 0) {
+        std::cerr << "Interface not found\n";
+        return 1;
+    }
+
+    sockaddr_ll addr{};
+    addr.sll_family = AF_PACKET;
+    addr.sll_protocol = htons(ETH_P_ALL);
+    addr.sll_ifindex = index;
+
+    if (
+        bind(
+            sock,
+            // sockaddr* is used since otherwise, each protocol will require another function 
+            // sockaddr_ll will be interpreted by the family field
+            // reinterpret_cast<sockaddr*> only changes sockaddr_ll to sockaddr*
+            reinterpret_cast<sockaddr*>(&addr),
+            sizeof(addr)
+        ) < 0
+    ) {
+        std::cerr << "Bind failed\n";
+        return 1;
+    }
+
     std::cout << "Waiting for packets...\n";
 
     // Buffer to copy received frame
@@ -47,7 +73,6 @@ int main() {
     while (true) {
         // recv() -> Copy received frame to buffer
         ssize_t bytes = recv(sock, buffer, sizeof(buffer), 0);
-
         if (bytes < 0) {
             std::cerr << "Receive failed\n";
             break;

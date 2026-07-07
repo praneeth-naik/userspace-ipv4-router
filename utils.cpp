@@ -1,5 +1,6 @@
 #include <iostream>
 #include <iomanip>
+#include <cstdint>
 
 #include "utils.h"
 
@@ -17,4 +18,13 @@ void printMAC(const unsigned char* mac) {
     }
 
     std::cout << std::dec;
+}
+
+void printIPv4(uint32_t ip)
+{
+    std::cout
+        << ((ip >> 24) & 0xFF) << "."
+        << ((ip >> 16) & 0xFF) << "."
+        << ((ip >> 8) & 0xFF) << "."
+        << (ip & 0xFF);
 }

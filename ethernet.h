@@ -1,7 +1,19 @@
 #ifndef ETHERNET_H
 #define ETHERNET_H
-#include <sys/socket.h>
 
-void parseEthernetFrame(const unsigned char* buffer, ssize_t length);
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+
+struct EthernetHeader {
+    uint8_t destinationMAC[6];
+    uint8_t sourceMAC[6];
+    uint16_t etherType;
+};
+
+std::optional<EthernetHeader> parseEthernetHeader(
+    const unsigned char* buffer,
+    size_t length
+);
 
 #endif

@@ -1,30 +1,29 @@
 #include <iostream>
 #include <iomanip>
+#include <cstring>
 
+#include <netinet/in.h>
 #include <linux/if_packet.h>
 #include <linux/if_ether.h>
 
 #include "ethernet.h"
-#include "utils.h"
 
-void parseEthernetFrame(const unsigned char* buffer, ssize_t length){
+std::optional<EthernetHeader> parseEthernetHeader(const unsigned char* buffer, size_t length){
+    if (length < sizeof(ethhdr)) {
+        return std::nullopt;
+    }
+
     // Reinterpret cast -> Interpret the first 14 bytes as ethernet header 
     // (zero-copy parsing -> No new memory created, treats bytes already sitting at buffer as ethhdr)
     // eth -> Pointer to ethernet header
     const ethhdr* eth = reinterpret_cast<const ethhdr*>(buffer);
     
-    std::cout << "Destination MAC : ";
-    printMAC(eth->h_dest);
-    std::cout << "\n";
+    EthernetHeader header;
 
-    std::cout << "Source MAC : ";
-    printMAC(eth->h_source);
-    std::cout << "\n";
+    std::memcpy(header.destinationMAC, eth->h_dest, 6);
+    std::memcpy(header.sourceMAC, eth->h_source, 6);
 
-    std::cout 
-        << "EtherType : 0x"
-        << std::hex
-        << ntohs(eth->h_proto)  // ntohs() -> Convert network type orders (big-endian) to host type orders (little-endian)
-        << std::dec
-        << "\n\n";
+    header.etherType = ntohs(eth->h_proto);  // ntohs() -> Convert network type orders (big-endian) to host type orders (little-endian)
+
+    return header;
 }

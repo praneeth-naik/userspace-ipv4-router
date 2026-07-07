@@ -1,8 +1,19 @@
 CXX = g++
 CXXFLAGS = -std=c++20 -Wall -Wextra
 
-router: main.cpp utils.cpp ethernet.cpp ipv4.cpp
-	$(CXX) $(CXXFLAGS) main.cpp router.cpp utils.cpp ethernet.cpp ipv4.cpp -o router
+
+SRC = \
+	main.cpp \
+	router.cpp \
+	utils.cpp \
+	ethernet.cpp \
+	ipv4.cpp \
+	printer.cpp
+
+TARGET = router
+
+$(TARGET): $(SRC)
+	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET)
 
 clean:
-	rm -f router
+	rm -f $(TARGET)

@@ -1,6 +1,8 @@
 #include "router.h"
 
 #include <iostream>
+#include <cstring>
+#include <cerrno>
 
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -10,6 +12,7 @@
 #include <unistd.h>
 
 #include "ethernet.h"
+#include "printer.h"
 
 Router::Router(const std::string& interfaceName) {
     // Create RAW Socket
@@ -17,14 +20,14 @@ Router::Router(const std::string& interfaceName) {
     // SOCK_RAW -> Deliver raw bytes exactly as arrived
     // ETH_P_ALL -> Deliver all frames regardless of protocol
     // htons() -> Convert host type orders to network type orders 
-    int sock = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ALL));
+    sock = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ALL));
 
     if (sock < 0) {
         throw std::runtime_error("Failed to create raw socket");
     }
 
     // if_nametoindex() -> Converts the interface name to interface index
-    unsigned int index = if_nametoindex("wlp8s0");
+    unsigned int index = if_nametoindex(interfaceName.c_str());
     if (index == 0) {
         close(sock);
         throw std::runtime_error("Interface not found");
@@ -64,7 +67,10 @@ void Router::run() {
         // recv() -> Copy received frame to buffer
         ssize_t bytes = recv(sock, buffer, sizeof(buffer), 0);
         if (bytes < 0) {
-            std::cerr << "Receive failed\n";
+            std::cerr 
+                << "Receive failed: "
+                << std::strerror(errno)
+                << '\n';
             return;
         }
 
@@ -72,7 +78,19 @@ void Router::run() {
         if (!ethernet) {
             continue;
         }
+        printEthernetHeader(*ethernet);
 
-        // TODO: add dispatch
+        // Dispatch
+        if (ethernet->etherType == ETH_P_IP)
+        {
+            auto ipv4 = parseIPv4Header(
+                buffer + sizeof(ethhdr),
+                static_cast<size_t>(bytes) - sizeof(ethhdr));
+
+            if (ipv4)
+            {
+                printIPv4Header(*ipv4);
+            }
+        }
     }
 }

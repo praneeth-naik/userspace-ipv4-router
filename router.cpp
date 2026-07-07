@@ -81,16 +81,25 @@ void Router::run() {
         printEthernetHeader(*ethernet);
 
         // Dispatch
-        if (ethernet->etherType == ETH_P_IP)
+        switch (ethernet->etherType)
         {
-            auto ipv4 = parseIPv4Header(
-                buffer + sizeof(ethhdr),
-                static_cast<size_t>(bytes) - sizeof(ethhdr));
-
-            if (ipv4)
+            case ETH_P_IP:
             {
-                printIPv4Header(*ipv4);
+                auto ipv4 = parseIPv4Header(
+                    buffer + sizeof(ethhdr),
+                    static_cast<size_t>(bytes) - sizeof(ethhdr));
+
+                if (ipv4)
+                {
+                    printIPv4Header(*ipv4);
+                }
+
+                break;
             }
+
+            case ETH_P_ARP:
+                // TODO
+                break;
         }
     }
 }

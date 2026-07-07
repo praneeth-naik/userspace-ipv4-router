@@ -8,7 +8,8 @@ SRC = \
 	utils.cpp \
 	ethernet.cpp \
 	ipv4.cpp \
-	printer.cpp
+	printer.cpp \
+	routing_table.cpp
 
 TARGET = router
 

@@ -51,6 +51,27 @@ Router::Router(const std::string& interfaceName) {
         close(sock);
         throw std::runtime_error("Bind failed");
     }
+
+    routingTable.addRoute({
+        0x0A000000,
+        0xFF000000,
+        0,
+        "eth0"
+    });
+
+    routingTable.addRoute({
+        0xC0A80000,
+        0xFFFF0000,
+        0,
+        "eth1"
+    });
+
+    routingTable.addRoute({
+        0xC0A80100,
+        0xFFFFFF00,
+        0,
+        "eth2"
+    });
 }
 
 Router::~Router() {
@@ -88,10 +109,22 @@ void Router::run() {
                 auto ipv4 = parseIPv4Header(
                     buffer + sizeof(ethhdr),
                     static_cast<size_t>(bytes) - sizeof(ethhdr));
-
                 if (ipv4)
                 {
                     printIPv4Header(*ipv4);
+                }
+
+                auto route =
+                    routingTable.lookup(ipv4->destinationIP);
+
+                if (route) {
+                    std::cout << "\nRoute Found\n";
+                    std::cout << "Outgoing Interface : "
+                        << route->interfaceName
+                        << "\n";
+                }
+                else {
+                    std::cout << "\nNo Route Found\n";
                 }
 
                 break;
